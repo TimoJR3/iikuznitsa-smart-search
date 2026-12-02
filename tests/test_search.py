@@ -97,3 +97,15 @@ def test_filters_and_sort(search):
 def test_results_explain_why(search):
     r = search.search("fcnhf kbyerc", use_llm=False)
     assert "исправлена раскладка клавиатуры" in r["items"][0]["why"]
+
+
+def test_analytics_summary_by_source(tmp_path):
+    from smartsearch.analytics import Analytics
+
+    an = Analytics(tmp_path / "a.db")
+    for src in ("demo", "replay"):
+        res = {"query": "x", "status": "ok", "confidence": 1.0, "llm_used": False, "latency_ms": 1.0,
+               "items": [{"product_id": 1, "title": "t", "category": "c"}],
+               "understanding": {"normalized": "x", "expanded": "x", "corrections": {}, "intent": "any", "rewritten_by_llm": ""}}
+        an.log_search(res, None, source=src)
+    assert an.summary("replay")["totals"]["searches"] == 1 and an.summary()["totals"]["searches"] == 2

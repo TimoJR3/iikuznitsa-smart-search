@@ -140,7 +140,7 @@ class Analytics:
             g["label_text"] = GAP_LABELS.get(g["label"] or "", "Не размечено")
         intents = self._rows(f"SELECT intent, COUNT(*) AS n FROM search_events {where} GROUP BY intent", args)
         categories = self._rows(f"""
-            SELECT top_category AS category, COUNT(*) AS n FROM search_events {where}
+            SELECT top_category AS category, COUNT(*) AS n FROM search_events
             {(where + ' AND') if where else 'WHERE'} status = 'ok' GROUP BY top_category ORDER BY n DESC LIMIT 10""", args)
         by_hour = self._rows(f"""
             SELECT substr(ts, 1, 13) AS hour, COUNT(*) AS n, SUM(status != 'ok') AS not_ok

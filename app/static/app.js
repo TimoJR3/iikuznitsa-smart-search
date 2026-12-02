@@ -406,7 +406,7 @@ function showResults(r, q, refined = false) {
   S.results = r.items; S.query = r.query_xy; S.queryText = q; S.raysT0 = performance.now(); S.hot = -1;
   renderTrace(r, r.can_refine ? "pending" : refined ? "done" : "");
   renderResults(r);
-  setTimeout(() => fit([...r.items.slice(0, 8).map((it) => it.xy), r.query_xy], 0.18, 14), 60);
+  setTimeout(() => (r.items.length ? fit([...r.items.slice(0, 8).map((it) => it.xy), r.query_xy], 0.18, 14) : fitAll(700)), 60);
 }
 
 function renderTrace(r, llmState = "") {
@@ -432,6 +432,13 @@ function chips(it) {
 }
 
 function renderResults(r) {
+  if (r.status === "static") {
+    // Демо без сервера: свободный текст недоступен, предлагаем посчитанные примеры.
+    $("#rail-search").innerHTML = `<div class="rail-head"><h2>Это демо без сервера</h2>
+      <p>Ответы настоящего поиска посчитаны заранее для набора запросов. Полную версию со свободным вводом можно запустить из репозитория.</p></div>
+      <div class="ex-list">${(r.static_examples || []).map((q) => `<button type="button" class="ex-q" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
+    return;
+  }
   const n = r.items.length;
   let notice = "";
   if (r.status === "absent") notice = `<p class="notice absent">«${esc(r.understanding.absent.name)}» нет в каталоге магазина. Показываем решения той же задачи: ${esc(r.understanding.absent.task)}. Запрос учтён в аналитике спроса.</p>`;
@@ -485,6 +492,8 @@ $("#rail").addEventListener("pointerover", (e) => {
   document.querySelectorAll(".result.hot").forEach((x) => x.classList.remove("hot"));
 });
 $("#rail").addEventListener("click", (e) => {
+  const ex = e.target.closest(".ex-q");
+  if (ex) { input.value = ex.dataset.q; runSearch(ex.dataset.q); return; }
   const el = e.target.closest("[data-pid]");
   if (!el) return;
   track(+el.dataset.pid, +(el.dataset.pos || 0), el.dataset.block || "results");
@@ -782,7 +791,7 @@ async function boot() {
     S.byGroup[S.gi[i]].push(i);
   });
   buildGrid(); renderLegend(); fitAll(0);
-  $("#status-line").innerHTML = `<span class="dot" aria-hidden="true"></span>${S.n.toLocaleString("ru-RU")} продуктов на карте${h.llm ? ", GigaChat подключена" : ""}`;
+  $("#status-line").innerHTML = `<span class="dot" aria-hidden="true"></span>${S.n.toLocaleString("ru-RU")} продуктов на карте${h.static ? ", демо без сервера" : h.llm ? ", GigaChat подключена" : ""}`;
   S.dirty = true;
   const initial = new URLSearchParams(location.search).get("q");
   if (initial) { input.value = initial; runSearch(initial); }

@@ -334,3 +334,9 @@ body:has(.drawer:not([hidden])) .zoom { right: calc(var(--drawer-w) + 36px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Статическая демо-версия: без сервера нет фильтров, разметки и пополнения словаря */
+.static-demo .facets, .static-demo .labels, .static-demo .syn-form, .static-demo .add-syn { display: none !important; }
+.ex-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 20px; }
+.ex-q { border: 1px solid var(--paper-2); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+.ex-q:hover { border-color: var(--beacon-deep); color: var(--beacon-deep); }

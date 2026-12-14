@@ -58,7 +58,18 @@ function view() {
   }
   if (document.body.dataset.stage === "results" && S.mode === "search") t = Math.max(t, S.W > 900 ? 180 : 130);
   // На вступлении слева текст, карта смотрит в правую часть экрана.
-  if (document.body.dataset.stage === "intro" && S.mode === "search" && S.W > 900) l = Math.max(l, Math.min(S.W * 0.46, 720));
+  // Граница — по фактическому краю текста и строки поиска, чтобы точки и подписи не оказывались под ними.
+  if (document.body.dataset.stage === "intro" && S.mode === "search" && S.W > 900) {
+    const edge = Math.max(...["#hero", "#search-form", "#routes"].map((q) => $(q).getBoundingClientRect().right));
+    l = Math.max(l, Math.min(edge + 24, S.W * 0.62));
+    const lg = $("#legend").getBoundingClientRect();
+    if (lg.height) b = Math.min(b, lg.top - 8);
+  }
+  // На телефоне карта занимает промежуток между текстом и строкой поиска.
+  if (document.body.dataset.stage === "intro" && S.mode === "search" && S.W <= 900) {
+    const top = heroBox().bottom + 12, bottom = $("#search-form").getBoundingClientRect().top - 12;
+    if (bottom - top > 110) { t = top; b = bottom; }
+  }
   return { l, t, r, b, cx: (l + r) / 2, cy: (t + b) / 2, w: r - l, h: b - t };
 }
 const scale = () => S.base * S.cam.k;
@@ -98,9 +109,11 @@ function nearest(sx, sy, radius = 10) {
   return best;
 }
 
+// Масштаб, при котором карта целиком помещается в свободную часть экрана.
+function wholeMapScale() { const v = view(); return Math.min(v.w / (S.base * 1.06), v.h / (S.base * 1.06)); }
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 function flyTo(x, y, k, ms = 1000) {
-  k = Math.max(0.8, Math.min(60, k));
+  k = Math.max(Math.min(0.8, wholeMapScale()), Math.min(60, k));
   if (REDUCED || ms === 0) { S.cam = { x, y, k }; S.dirty = true; return; }
   S.tween = { from: { ...S.cam }, to: { x, y, k }, t0: performance.now(), ms };
 }
@@ -156,26 +169,37 @@ function draw(now) {
   }
   ctx.globalAlpha = 1;
 
-  // Материки карты: программы и оборудование.
+  // Материки карты: программы и оборудование. Подписи разделов ниже обходят их.
+  const placed = [];
   if (S.cam.k < 2.6) {
-    ctx.font = "700 22px Unbounded, Onest, sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.textAlign = "left";
+    ctx.font = `700 ${S.W > 900 ? 22 : 13}px Unbounded, Onest, sans-serif`; ctx.fillStyle = `rgba(255,255,255,${S.W > 900 ? 0.22 : 0.45})`; ctx.textAlign = "left";
+    let free = -Infinity; // правый край предыдущей подписи: вторая не должна на неё наезжать
     for (const [name, x, y] of [["Программы", 0.0, -0.035], ["Оборудование", 0.66, 0.045]]) {
-      const [sx, sy] = toScreen(x, y);
-      // Не заезжаем под верхнюю панель и левую колонку.
-      ctx.fillText(name, Math.max(sx, S.v.l + 16), Math.max(sy, S.v.t + 34));
+      if (name === "Программы" && S.W <= 900) continue; // на телефоне программы подписаны по разделам
+      const [sx, sy] = toScreen(x, y), w = ctx.measureText(name).width;
+      // Не заезжаем под верхнюю панель и левую колонку и не обрезаемся правым краем.
+      const px = Math.max(S.v.l + 16, Math.min(sx, S.v.r - w - 16));
+      if (px < free + 12) continue;
+      const py = Math.max(sy, S.v.t + (S.W > 900 ? 34 : 14));
+      ctx.fillText(name, px, py);
+      placed.push({ x: px + w / 2, y: py - 6, w });
+      free = px + w;
     }
   }
   // Подписи разделов видны на общем плане.
   if (S.cam.k < 3.2) {
     ctx.font = `500 ${S.W > 900 ? 13 : 11}px Unbounded, Onest, sans-serif`; ctx.textAlign = "center";
-    const placed = [];
     for (const lb of S.labels) {
       const gIdx = S.groupKeys.indexOf(lb.g);
       if (S.off.has(gIdx)) continue;
       let [sx, sy] = toScreen(lb.x, lb.y);
       const text = S.groupNames[lb.g] || lb.g, w = ctx.measureText(text).width;
+      if (text === "Оборудование" && S.cam.k < 2.6) continue; // раздел уже подписан как материк
+      // Подпись целиком остаётся в свободной части экрана, если её точка видна.
+      if (sx > S.v.l && sx < S.v.r) sx = Math.max(S.v.l + w / 2 + 12, Math.min(S.v.r - w / 2 - 12, sx));
       // Подписи не налезают друг на друга: сдвигаем вниз, пока не найдётся свободное место.
       for (let tries = 0; tries < 8 && placed.some((p) => Math.abs(p.x - sx) < (p.w + w) / 2 + 12 && Math.abs(p.y - sy) < 26); tries++) sy += 26;
+      if (sy > S.v.b - 8) continue; // места не осталось: подпись ушла бы под строку поиска
       placed.push({ x: sx, y: sy, w });
       ctx.globalAlpha = focus ? 0.45 : 0.9;
       ctx.fillStyle = "rgba(14,24,56,0.75)";
@@ -287,7 +311,7 @@ canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clie
 canvas.addEventListener("pointermove", (e) => {
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; canvas.classList.add("dragging"); }
+    if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; S.touched = true; canvas.classList.add("dragging"); }
     if (drag.moved) { S.tween = null; S.cam.x = drag.cx - dx / scale(); S.cam.y = drag.cy - dy / scale(); S.dirty = true; hideTip(); return; }
   }
   hoverAt(e.clientX, e.clientY);
@@ -305,16 +329,17 @@ canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
   S.tween = null;
   const [wx, wy] = toWorld(e.clientX, e.clientY, view());
-  const k = Math.max(0.8, Math.min(60, S.cam.k * Math.exp(-e.deltaY * 0.0015)));
+  S.touched = true;
+  const k = Math.max(Math.min(0.8, wholeMapScale()), Math.min(60, S.cam.k * Math.exp(-e.deltaY * 0.0015)));
   S.cam.k = k;
   const v = view(), s = scale();
   S.cam.x = wx - (e.clientX - v.cx) / s; S.cam.y = wy - (e.clientY - v.cy) / s;
   S.dirty = true;
 }, { passive: false });
-$("#zoom-in").onclick = () => flyTo(S.cam.x, S.cam.y, S.cam.k * 1.8, 400);
-$("#zoom-out").onclick = () => flyTo(S.cam.x, S.cam.y, S.cam.k / 1.8, 400);
-$("#zoom-reset").onclick = () => fitAll(700);
-function fitAll(ms = 900) { const v = view(); flyTo(0.5, 0.5, Math.min(v.w / (S.base * 1.06), v.h / (S.base * 1.06)), ms); }
+$("#zoom-in").onclick = () => { S.touched = true; flyTo(S.cam.x, S.cam.y, S.cam.k * 1.8, 400); };
+$("#zoom-out").onclick = () => { S.touched = true; flyTo(S.cam.x, S.cam.y, S.cam.k / 1.8, 400); };
+$("#zoom-reset").onclick = () => { S.touched = false; fitAll(700); };
+function fitAll(ms = 900) { flyTo(0.5, 0.5, wholeMapScale(), ms); }
 
 const tip = $("#tooltip");
 function hoverAt(x, y) {
@@ -645,7 +670,7 @@ function setMode(mode) {
   document.querySelectorAll(".modes button").forEach((x) => x.setAttribute("aria-selected", x.dataset.mode === mode));
   $("#rail-search").hidden = mode !== "search"; $("#rail-analytics").hidden = mode !== "analytics";
   $("#trace").hidden = mode !== "search" || !S.results.length;
-  closeDrawer(false); hideSuggest();
+  closeDrawer(false); hideSuggest(); layoutIntro();
   if (mode === "analytics") loadAnalytics();
   else if (S.results.length) fit([...S.results.slice(0, 8).map((it) => it.xy), S.query], 0.18, 14);
   else fitAll(700);
@@ -658,10 +683,14 @@ async function loadAnalytics(src = $("#an-source")?.value || "") {
   const [a, dm, syn] = await Promise.all([fetch("/api/analytics" + qs).then((x) => x.json()), fetch("/api/analytics/map" + qs).then((x) => x.json()), fetch("/api/synonyms").then((x) => x.json())]);
   S.demand = dm; S.focusQuery = null;
   const t = a.totals, n = t.searches || 0;
+  // В демо без сервера журнал — это прогон готового набора запросов: ни кликов, ни настоящих неудач в нём нет.
+  // Поэтому долю неудач берём из журнала стенда (7%, docs/description.md), а не из набора.
+  const demo = document.documentElement.classList.contains("static-demo");
+  const failedAfter = demo ? 7 : Math.max(0, Math.round((1 - (t.understood_share ?? 0.95)) * 100));
   const cats = a.categories, max = Math.max(1, ...cats.map((c) => c.n));
   $("#rail-analytics").innerHTML = `
     <div class="rail-head"><h2>Карта спроса</h2>
-      <p>${n ? `${n} ${plural(n, "поиск", "поиска", "поисков")} с ${esc(t.first_ts)} по ${esc(t.last_ts)}. Кольца на карте — запросы: где ищут и где не находят.` : "Пока нет поисков. Выполните несколько запросов в режиме «Поиск»."}</p></div>
+      <p>${n && demo ? `${n} ${plural(n, "запрос", "запроса", "запросов")} демо-набора, прогнанных через настоящий поиск. Кольца на карте — запросы: где ищут и где не находят.` : n ? `${n} ${plural(n, "поиск", "поиска", "поисков")} с ${esc(t.first_ts)} по ${esc(t.last_ts)}. Кольца на карте — запросы: где ищут и где не находят.` : "Пока нет поисков. Выполните несколько запросов в режиме «Поиск»."}</p></div>
     <div class="an-tools"><select id="an-source" aria-label="Источник событий">
         <option value="" ${!src ? "selected" : ""}>Все события</option>
         <option value="demo" ${src === "demo" ? "selected" : ""}>Поиски на стенде</option>
@@ -673,7 +702,7 @@ async function loadAnalytics(src = $("#an-source")?.value || "") {
       <div class="kpi"><b>${t.absent ?? 0}</b><span>запросов о продуктах, которых нет в каталоге</span></div>
       <div class="kpi"><b>${t.corrected ?? 0}</b><span>исправлено опечаток и раскладок</span></div>
       <div class="kpi"><b>${t.llm_used ?? 0}</b><span>запросов уточнила GigaChat</span></div>
-      <div class="kpi"><b>${pct(t.ctr)}</b><span>поисков с переходом в товар</span></div>
+      ${demo ? "" : `<div class="kpi"><b>${pct(t.ctr)}</b><span>поисков с переходом в товар</span></div>`}
       <div class="kpi"><b>${t.avg_latency_ms ? Math.round(t.avg_latency_ms) + " мс" : "—"}</b><span>среднее время ответа</span></div>
     </div>
     <div class="an-sec"><h3>Экономический эффект</h3>
@@ -681,7 +710,7 @@ async function loadAnalytics(src = $("#an-source")?.value || "") {
       <form class="calc" id="calc">
         <label>Поисков в месяц<input name="s" type="number" min="0" step="500" value="15000"></label>
         <label>Неудачных сейчас, %<input name="f0" type="number" min="0" max="100" step="1" value="40"></label>
-        <label>Неудачных с умным поиском, %<input name="f1" type="number" min="0" max="100" step="1" value="${Math.max(0, Math.round((1 - (t.understood_share ?? 0.95)) * 100))}"></label>
+        <label>Неудачных с умным поиском, %<input name="f1" type="number" min="0" max="100" step="1" value="${failedAfter}"></label>
         <label>Уходят после неудачи, %<input name="leave" type="number" min="0" max="100" step="1" value="40"></label>
         <label>Конверсия поиска в заказ, %<input name="conv" type="number" min="0" max="100" step="0.5" value="7.5"></label>
         <label>Средний чек, ₽<input name="check" type="number" min="0" step="1000" value="50000"></label>
@@ -764,17 +793,41 @@ function focusDemand(q) {
 
 /* ===================== запуск ===================== */
 function setStage(stage) { document.body.dataset.stage = stage; layoutIntro(); S.dirty = true; }
+// Место заголовка без учёта сдвига, с которым он появляется и исчезает.
+function heroBox() { const h = $("#hero"); return { right: h.offsetLeft + h.offsetWidth, bottom: h.offsetTop + h.offsetHeight }; }
 function layoutIntro() {
   // На вступлении строка поиска стоит под заголовком, высота которого зависит от ширины экрана.
-  const cap = $("#search-form"), routes = $("#routes");
+  // На телефоне внизу лежат примеры запросов, строка поиска — сразу над ними.
+  const cap = $("#search-form"), routes = $("#routes"), legend = $("#legend");
+  legend.style.left = legend.style.maxWidth = "";
+  document.body.classList.remove("no-map-room");
+  if (S.mode !== "search") return; // в аналитике вступления нет, легенда стоит по центру карты
   if (document.body.dataset.stage === "intro" && S.W > 900) {
-    const hb = $("#hero").getBoundingClientRect();
+    const hb = heroBox();
     cap.style.top = hb.bottom + 32 + "px";
     routes.style.top = hb.bottom + 32 + cap.offsetHeight + 18 + "px";
-  } else { cap.style.top = ""; routes.style.top = ""; }
+    cap.style.bottom = routes.style.bottom = "";
+    // Легенда относится к карте и стоит под ней, а не под примерами запросов.
+    const from = Math.max(hb.right, cap.getBoundingClientRect().right, routes.getBoundingClientRect().right) + 24, to = S.W - 76;
+    legend.style.left = (from + to) / 2 + "px";
+    legend.style.maxWidth = to - from + "px";
+  } else {
+    cap.style.top = routes.style.top = "";
+    const phone = document.body.dataset.stage === "intro";
+    routes.style.bottom = phone ? "16px" : "";
+    cap.style.bottom = phone ? 16 + routes.offsetHeight + 14 + "px" : "";
+    // На низком экране карте негде встать: оставляем её едва заметным фоном, чтобы текст читался.
+    if (phone) document.body.classList.toggle("no-map-room", cap.getBoundingClientRect().top - heroBox().bottom < 134);
+  }
 }
-window.addEventListener("resize", () => { resize(); layoutIntro(); S.dirty = true; });
-document.fonts?.ready.then(layoutIntro);
+// Пока человек не искал и не двигал карту, она подстраивается под новую раскладку.
+function relayout() {
+  layoutIntro();
+  if (S.n && document.body.dataset.stage === "intro" && S.mode === "search" && !S.touched) fitAll(0);
+  S.dirty = true;
+}
+window.addEventListener("resize", () => { resize(); relayout(); });
+document.fonts?.ready.then(relayout);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#drawer").hidden) closeDrawer(true); });
 
 async function boot() {

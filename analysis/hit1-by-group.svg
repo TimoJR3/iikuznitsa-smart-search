@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 342" width="640" height="342"
+ font-family="system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Верный первый товар по видам запросов</title>
+<desc id="d">Название и сокращения: точное совпадение 7 из 8, умный поиск 8 из 8; Раздельное написание: точное совпадение 2 из 2, умный поиск 2 из 2; Жаргон: точное совпадение 0 из 5, умный поиск 5 из 5; Опечатка, транслит, раскладка: точное совпадение 0 из 6, умный поиск 6 из 6; Намерение: ПО или железо: точное совпадение 0 из 3, умный поиск 3 из 3; Описание задачи: точное совпадение 0 из 2, умный поиск 1 из 2</desc>
+<rect width="640" height="342" rx="8" fill="#ffffff"/>
+<rect x="20" y="17" width="13" height="13" rx="3" fill="#2a78d6"/>
+<text x="40" y="28" font-size="13" fill="#59636e">первый товар верный</text>
+<rect x="190" y="17.75" width="11.5" height="11.5" rx="3" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<text x="209" y="28" font-size="13" fill="#59636e">неверный или пусто; один квадрат = один запрос</text>
+<text x="240" y="64" font-size="13" font-weight="600" fill="#1f2328">Точное совпадение</text>
+<text x="448" y="64" font-size="13" font-weight="600" fill="#1f2328">Умный поиск</text>
+<text x="20" y="98" font-size="14" fill="#1f2328">Название и сокращения</text>
+<rect x="240" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="262" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="284" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="306" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="328" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="350" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="372" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="394.75" y="84.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="448" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="470" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="492" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="514" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="536" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="558" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="580" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="602" y="84" width="18" height="18" rx="4" fill="#2a78d6"/>
+<text x="20" y="138" font-size="14" fill="#1f2328">Раздельное написание</text>
+<rect x="240" y="124" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="262" y="124" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="448" y="124" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="470" y="124" width="18" height="18" rx="4" fill="#2a78d6"/>
+<text x="20" y="178" font-size="14" fill="#1f2328">Жаргон</text>
+<rect x="240.75" y="164.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="262.75" y="164.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="284.75" y="164.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="306.75" y="164.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="328.75" y="164.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="448" y="164" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="470" y="164" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="492" y="164" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="514" y="164" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="536" y="164" width="18" height="18" rx="4" fill="#2a78d6"/>
+<text x="20" y="218" font-size="14" fill="#1f2328">Опечатка, транслит, раскладка</text>
+<rect x="240.75" y="204.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="262.75" y="204.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="284.75" y="204.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="306.75" y="204.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="328.75" y="204.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="350.75" y="204.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="448" y="204" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="470" y="204" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="492" y="204" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="514" y="204" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="536" y="204" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="558" y="204" width="18" height="18" rx="4" fill="#2a78d6"/>
+<text x="20" y="258" font-size="14" fill="#1f2328">Намерение: ПО или железо</text>
+<rect x="240.75" y="244.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="262.75" y="244.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="284.75" y="244.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="448" y="244" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="470" y="244" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="492" y="244" width="18" height="18" rx="4" fill="#2a78d6"/>
+<text x="20" y="298" font-size="14" fill="#1f2328">Описание задачи</text>
+<rect x="240.75" y="284.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="262.75" y="284.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="448" y="284" width="18" height="18" rx="4" fill="#2a78d6"/>
+<rect x="470.75" y="284.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+</svg>

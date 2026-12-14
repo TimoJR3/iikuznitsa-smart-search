@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS search_events (
     expanded TEXT,
     corrections TEXT,
     intent TEXT,
-    status TEXT NOT NULL,            -- ok | weak | no_match
+    status TEXT NOT NULL,            -- ok | weak | no_match | absent (продукта нет в каталоге)
     confidence REAL,
     llm_used INTEGER,
     llm_rewrite TEXT,
@@ -122,10 +122,12 @@ class Analytics:
         tot["no_match_share"] = round((tot["no_match"] or 0) / n, 3) if n else None
         tot["weak_share"] = round((tot["weak"] or 0) / n, 3) if n else None
         tot["understood_share"] = round(1 - ((tot["no_match"] or 0) + (tot["weak"] or 0)) / n, 3) if n else None
-        clicks = self._rows("SELECT COUNT(*) AS clicks, COUNT(DISTINCT event_id) AS clicked_searches FROM clicks")[0]
+        # Клики берём только у поисков выбранного источника, иначе CTR прогона растёт от кликов живого демо.
+        clicks = self._rows(f"""
+            SELECT COUNT(DISTINCT c.event_id) AS clicked_searches, COALESCE(SUM(c.block != 'results'), 0) AS from_recommendations
+            FROM clicks c JOIN search_events e ON e.event_id = c.event_id {where}""", args)[0]
         tot["ctr"] = round(clicks["clicked_searches"] / n, 3) if n else None
-        tot["clicks_from_recommendations"] = self._rows(
-            "SELECT COUNT(*) AS c FROM clicks WHERE block != 'results'")[0]["c"]
+        tot["clicks_from_recommendations"] = clicks["from_recommendations"]
         top_q = self._rows(f"""
             SELECT lower(query) AS query, COUNT(*) AS n, MAX(top_title) AS top_title, MAX(status) AS status
             FROM search_events {where} GROUP BY lower(query) ORDER BY n DESC, query LIMIT 15""", args)
